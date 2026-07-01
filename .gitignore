@@ -1,0 +1,5 @@
+.DS_Store
+.env
+*.log
+postgres-data/
+grafana-data/

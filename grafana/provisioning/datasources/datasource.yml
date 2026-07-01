@@ -1,0 +1,29 @@
+apiVersion: 1
+
+prune: true
+
+deleteDatasources:
+  - name: Local Postgres - CS Dashboard POC
+    orgId: 1
+
+datasources:
+  - name: Local Postgres - CS Dashboard POC
+    uid: local-postgres
+    type: postgres
+    access: proxy
+    orgId: 1
+    url: postgres:5432
+    user: nobl9
+    database: cs_dashboard
+    basicAuth: false
+    isDefault: true
+    editable: true
+    jsonData:
+      sslmode: disable
+      postgresVersion: 1600
+      timescaledb: false
+      maxOpenConns: 10
+      maxIdleConns: 10
+      connMaxLifetime: 14400
+    secureJsonData:
+      password: nobl9

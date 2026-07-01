@@ -1,0 +1,64 @@
+services:
+  postgres:
+    build:
+      context: ./postgres
+    container_name: nobl9-cs-postgres
+    environment:
+      POSTGRES_USER: nobl9
+      POSTGRES_PASSWORD: nobl9
+      POSTGRES_DB: cs_dashboard
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U nobl9 -d cs_dashboard"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  collector:
+    build:
+      context: ./collector
+    container_name: nobl9-cs-collector
+    environment:
+      DATABASE_URL: postgres://nobl9:nobl9@postgres:5432/cs_dashboard?sslmode=disable
+      REFRESH_INTERVAL_SECONDS: 30
+      HTTP_PORT: 8080
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "8080:8080"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:8080/healthz >/dev/null 2>&1 || exit 1"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+      start_period: 10s
+    restart: unless-stopped
+
+  grafana:
+    build:
+      context: ./grafana
+    container_name: nobl9-cs-grafana
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: admin
+      GF_USERS_DEFAULT_THEME: dark
+      GF_AUTH_ANONYMOUS_ENABLED: "false"
+      GF_DASHBOARDS_MIN_REFRESH_INTERVAL: 5s
+    ports:
+      - "3000:3000"
+    volumes:
+      - grafana-data:/var/lib/grafana
+    depends_on:
+      postgres:
+        condition: service_healthy
+      collector:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  postgres-data:
+  grafana-data:
